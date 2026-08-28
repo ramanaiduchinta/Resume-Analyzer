@@ -18,19 +18,16 @@ const upload = multer({
     }
 });
 
-// Check file type
 function checkFileType(file, cb) {
     // Allowed ext
-    const filetypes = /pdf/;
-    // Check ext
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
+    const extname = /pdf|docx/.test(path.extname(file.originalname).toLowerCase());
     // Check mime
-    const mimetype = filetypes.test(file.mimetype);
+    const mimetype = /pdf|vnd.openxmlformats-officedocument.wordprocessingml.document|msword/.test(file.mimetype);
 
-    if (mimetype && extname) {
+    if (mimetype || extname) {
         return cb(null, true);
     } else {
-        cb('Error: PDFs Only!');
+        cb(new Error('Error: PDFs and DOCX files only!'));
     }
 }
 

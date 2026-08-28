@@ -7,11 +7,16 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import ResumeDetails from './pages/ResumeDetails';
+import Users from './pages/Users';
+import UserSync from './components/UserSync';
 import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
 
 function App() {
   return (
     <Router>
+      <SignedIn>
+        <UserSync />
+      </SignedIn>
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Navbar />
         <main style={{ flex: 1 }}>
@@ -26,6 +31,19 @@ function App() {
                 <>
                   <SignedIn>
                     <Dashboard />
+                  </SignedIn>
+                  <SignedOut>
+                    <RedirectToSignIn />
+                  </SignedOut>
+                </>
+              }
+            />
+            <Route
+              path="/users"
+              element={
+                <>
+                  <SignedIn>
+                    <Users />
                   </SignedIn>
                   <SignedOut>
                     <RedirectToSignIn />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '../utils/api';
 import ResumeUpload from '../components/ResumeUpload';
 import { useNavigate } from 'react-router-dom';
@@ -6,49 +6,75 @@ import { useUser, useAuth } from '@clerk/clerk-react';
 
 const Dashboard = () => {
     const { user } = useUser();
-    const { getToken } = useAuth();
+    const { getToken, isLoaded, isSignedIn } = useAuth();
     const [resumes, setResumes] = useState([]);
     const [stats, setStats] = useState({
         total: 0,
         averageScore: 0
     });
     const [loading, setLoading] = useState(true);
+    const [scratchLoading, setScratchLoading] = useState(false);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        fetchResumes();
-    }, []);
-
-
-    const fetchResumes = async () => {
+    const handleCreateFromScratch = async () => {
+        setScratchLoading(true);
         try {
             const token = await getToken();
-            const res = await api.get('/resume', {
+            const res = await api.post('/resume/scratch', {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            setResumes(res.data);
-            calculateStats(res.data);
-            setLoading(false);
+            navigate(`/resume/${res.data._id}`);
         } catch (err) {
             console.error(err);
-            setLoading(false);
+            alert('Failed to create a new CV. Please try again.');
+        } finally {
+            setScratchLoading(false);
         }
     };
 
-
-    const calculateStats = (data) => {
-        if (data.length === 0) {
+    const calculateStats = useCallback((data) => {
+        if (!data || data.length === 0) {
             setStats({ total: 0, averageScore: 0 });
             return;
         }
         const total = data.length;
-        const avg = Math.round(data.reduce((acc, curr) => acc + curr.score, 0) / total);
+        const avg = Math.round(data.reduce((acc, curr) => acc + (curr.score || 0), 0) / total);
 
         setStats({ total, averageScore: avg });
-    };
+    }, []);
+
+    const fetchResumes = useCallback(async () => {
+        if (!isLoaded || !isSignedIn) return;
+        setLoading(true);
+        try {
+            const token = await getToken();
+            if (!token) {
+                setLoading(false);
+                return;
+            }
+            const res = await api.get('/resume', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            const data = Array.isArray(res.data) ? res.data : [];
+            setResumes(data);
+            calculateStats(data);
+            setLoading(false);
+        } catch (err) {
+            console.error('Error fetching resumes:', err);
+            setLoading(false);
+        }
+    }, [getToken, calculateStats, isLoaded, isSignedIn]);
+
+    useEffect(() => {
+        if (isLoaded && isSignedIn) {
+            fetchResumes();
+        } else if (isLoaded && !isSignedIn) {
+            setLoading(false);
+        }
+    }, [isLoaded, isSignedIn, fetchResumes]);
 
     const onUploadSuccess = (newResume) => {
-        const updatedResumes = [newResume, ...resumes];
+        const updatedResumes = [newResume, ...resumes.filter(r => r._id !== newResume._id)];
         setResumes(updatedResumes);
         calculateStats(updatedResumes);
     };
@@ -80,7 +106,21 @@ const Dashboard = () => {
                 </div>
 
                 <div className="dashboard-content">
-                    <div className="upload-section">
+                    <div className="upload-section" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div className="glass-card scratch-card" style={{ padding: '1.5rem', textAlign: 'center' }}>
+                            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>Create from Scratch</h3>
+                            <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '1.2rem' }}>
+                                Start fresh with our professional structured layout.
+                            </p>
+                            <button 
+                                className="btn btn-primary" 
+                                onClick={handleCreateFromScratch} 
+                                disabled={scratchLoading}
+                                style={{ width: '100%' }}
+                            >
+                                {scratchLoading ? 'Creating...' : 'Create Blank CV'}
+                            </button>
+                        </div>
                         <ResumeUpload onUploadSuccess={onUploadSuccess} />
                     </div>
 
@@ -93,7 +133,7 @@ const Dashboard = () => {
                             <div className="loading-state">Loading your analytical data...</div>
                         ) : resumes.length === 0 ? (
                             <div className="glass-card empty-state">
-                                <div className="icon">�</div>
+                                <div className="icon">📂</div>
                                 <p>No resumes uploaded yet.</p>
                             </div>
                         ) : (

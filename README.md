@@ -38,7 +38,7 @@ Edit `.env` and update the values with your actual configuration:
 - `MONGO_URI`: Your MongoDB connection string
 - `JWT_SECRET`: A secure random string for JWT tokens
 - `CLERK_SECRET_KEY`: Your Clerk authentication key (if using Clerk)
-- `OPENAI_API_KEY`: Your OpenAI API key for AI resume analysis
+- `GEMINI_API_KEY`: Your Gemini API key for AI resume analysis
 - `PORT`: Server port (default: 5000)
 
 Start the backend server:
@@ -87,7 +87,7 @@ Frontend runs on http://localhost:5173
 - `MONGO_URI`: MongoDB Atlas connection string
 - `JWT_SECRET`: Secure random string
 - `CLERK_SECRET_KEY`: Clerk API secret
-- `OPENAI_API_KEY`: OpenAI API key
+- `GEMINI_API_KEY`: Gemini API key
 - `NODE_ENV`: Set to `production`
 
 **Deploy to Heroku/Railway/Render:**

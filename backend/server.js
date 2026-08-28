@@ -33,6 +33,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Routes
 app.use('/api/resume', require('./routes/resumeRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
 app.get('/', (req, res) => {
     res.send('API is running...');

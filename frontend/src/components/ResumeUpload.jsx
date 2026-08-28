@@ -10,15 +10,19 @@ const ResumeUpload = ({ onUploadSuccess }) => {
 
     const onFileChange = (e) => {
         const selectedFile = e.target.files[0];
-        if (selectedFile && selectedFile.type !== 'application/pdf') {
-            setError('Please upload a PDF file.');
-            setFile(null);
-            return;
-        }
-        if (selectedFile && selectedFile.size > 5000000) {
-            setError('File size too large (max 5MB).');
-            setFile(null);
-            return;
+        if (selectedFile) {
+            const ext = selectedFile.name.split('.').pop().toLowerCase();
+            const isValid = ext === 'pdf' || ext === 'docx';
+            if (!isValid) {
+                setError('Please upload a PDF or DOCX file.');
+                setFile(null);
+                return;
+            }
+            if (selectedFile.size > 5000000) {
+                setError('File size too large (max 5MB).');
+                setFile(null);
+                return;
+            }
         }
         setError('');
         setFile(selectedFile);
@@ -74,12 +78,12 @@ const ResumeUpload = ({ onUploadSuccess }) => {
                         type="file"
                         onChange={onFileChange}
                         id="resumeInput"
-                        accept=".pdf"
+                        accept=".pdf,.docx"
                         hidden
                     />
                     <label htmlFor="resumeInput" className="file-drop-zone">
                         <span className="icon">📂</span>
-                        <span className="text">{file ? file.name : 'Click to select or drag PDF'}</span>
+                        <span className="text">{file ? file.name : 'Click to select or drag PDF / DOCX'}</span>
                     </label>
                 </div>
 

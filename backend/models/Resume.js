@@ -27,6 +27,26 @@ const resumeSchema = new mongoose.Schema({
         type: Number // AI score
     },
     skills: [String], // Extracted skills
+    resumeData: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {}
+    },
+    rawText: {
+        type: String,
+        default: ""
+    },
+    jobDescription: {
+        type: String,
+        default: ""
+    },
+    jobAnalysis: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {
+            matchScore: 0,
+            keywords: { matched: [], missing: [] },
+            suggestions: []
+        }
+    },
     createdAt: {
         type: Date,
         default: Date.now

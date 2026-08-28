@@ -1,4 +1,5 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import React, { createContext, useState, useContext } from 'react';
 
 const ToastContext = createContext();
 
@@ -8,6 +9,7 @@ export const ToastProvider = ({ children }) => {
     const [toasts, setToasts] = useState([]);
 
     const addToast = (message, type = 'info') => {
+        // eslint-disable-next-line react-hooks/purity
         const id = Date.now();
         setToasts(prev => [...prev, { id, message, type }]);
 
